@@ -1,0 +1,67 @@
+# Beets configuration for music-pipeline
+# Installed to ~/.config/beets/config.yaml by setup.sh
+# Paths below are replaced with your configured music directory during setup.
+
+directory: ~/music/library
+library: ~/music/beets-library.db
+
+ui:
+  color: yes
+
+# ── Import ─────────────────────────────────────────────────────────────────────
+import:
+  move: yes            # Move files from inbox to library (not copy)
+  write: yes           # Write corrected tags to files
+  log: ~/music/beets-import.log
+  timid: no            # Auto-accept confident matches
+  quiet: no
+
+# ── File naming ────────────────────────────────────────────────────────────────
+paths:
+  default:  '%lower{%first{%asciify{$albumartist/$album/$track-$title},100,0, ,-}}'
+  comp:     '%lower{%asciify{%first{various-artists/$album/$track-$title,100,0, ,-}}}'
+  singleton: '%lower{%asciify{%first{$albumartist/singles/$title,100,0, ,-}}}'
+
+# ── Matching ───────────────────────────────────────────────────────────────────
+match:
+  strong_rec_thresh: 0.10   # Auto-accept matches with <10% distance
+  medium_rec_thresh: 0.25   # Quarantine matches between 10–25%
+  preferred:
+    countries: [US, GB, AU, NZ]
+    media: [Digital Media, CD]
+
+# ── MusicBrainz ────────────────────────────────────────────────────────────────
+musicbrainz:
+  searchlimit: 5            # Candidates to evaluate (more = slower but thorough)
+  extra_tags: [year, catalognum, country, media, label]
+
+# ── Plugins ────────────────────────────────────────────────────────────────────
+plugins:
+  - fetchart
+  - scrub
+  - zero
+  - hook
+
+# ── Album art ──────────────────────────────────────────────────────────────────
+fetchart:
+  auto: yes
+  sources:
+    - filesystem   # Use cover.jpg already in the folder first
+    - coverart     # coverartarchive.org
+    - itunes
+  store_source: yes
+
+# ── Tag scrubbing ──────────────────────────────────────────────────────────────
+scrub:
+  auto: yes
+
+zero:
+  fields: [comments, grouping, encoder]
+  update_database: yes
+
+# ── Notifications (per-album desktop notification) ─────────────────────────────
+hook:
+  hooks:
+    - event: album_imported
+      command: >-
+        notify-send "Album Imported" "{album.albumartist}: {album.album}"
